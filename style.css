@@ -1,0 +1,225 @@
+/* General reset and body */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+/* Header */
+header {
+  background-color: #ff5a5f;
+  color: white;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header h1 {
+  font-size: 1.5rem;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+
+nav ul li {
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+nav ul li:hover {
+  text-decoration: underline;
+}
+
+/* Controls bar */
+.controls {
+  background-color: white;
+  padding: 12px 24px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.controls label {
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.controls select {
+  font-size: 0.9rem;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+#listing-count {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+/* Main content */
+main {
+  padding: 24px;
+}
+
+/* Listings grid */
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Card */
+.listing-card {
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  overflow: hidden;
+}
+
+.listing-card img.thumbnail {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.card-body {
+  padding: 14px 16px;
+}
+
+.card-body h2 {
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.card-price {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 6px;
+}
+
+.card-rating {
+  font-size: 0.88rem;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+/* Host row */
+.host-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.host-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+.host-name {
+  font-size: 0.88rem;
+  color: #555;
+}
+
+/* Description */
+.card-desc {
+  font-size: 0.85rem;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  /* Limit to 3 lines */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Amenities */
+.amenities {
+  font-size: 0.82rem;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.amenities span {
+  display: inline-block;
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin: 2px 2px 2px 0;
+}
+
+/* Creative addition: "Good for" tag */
+.good-for-tag {
+  display: inline-block;
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.good-for-families  { background-color: #e8f5e9; color: #2e7d32; }
+.good-for-couples   { background-color: #fce4ec; color: #880e4f; }
+.good-for-solo      { background-color: #e3f2fd; color: #1565c0; }
+
+/* Card link */
+.card-link {
+  display: block;
+  text-align: right;
+  font-size: 0.82rem;
+  color: #ff5a5f;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-top: 1px solid #eee;
+}
+
+.card-link:hover {
+  text-decoration: underline;
+}
+
+/* Loading and error */
+#loading {
+  text-align: center;
+  padding: 60px;
+  color: #888;
+  font-size: 1rem;
+}
+
+#error-msg {
+  text-align: center;
+  padding: 40px;
+  color: #c0392b;
+  display: none;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 0.82rem;
+  color: #999;
+  border-top: 1px solid #ddd;
+  margin-top: 24px;
+}

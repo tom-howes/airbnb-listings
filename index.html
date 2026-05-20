@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SF Airbnb Listings</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>SF Airbnb Listings</h1>
+      <nav>
+        <ul>
+          <li>Home</li>
+          <li>About</li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="controls">
+      <label for="sort-select">Sort by:</label>
+      <select id="sort-select">
+        <option value="default">Default</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating">Highest Rated</option>
+      </select>
+
+      <label for="room-filter">Room type:</label>
+      <select id="room-filter">
+        <option value="all">All types</option>
+        <option value="Entire home/apt">Entire home</option>
+        <option value="Private room">Private room</option>
+        <option value="Shared room">Shared room</option>
+      </select>
+
+      <span id="listing-count"></span>
+    </div>
+
+    <main>
+      <div id="loading">Loading listings...</div>
+      <p id="error-msg">
+        Could not load listings. Make sure
+        <code>airbnb_sf_listings_500.json</code> is in the same folder and you
+        are running a local server.
+      </p>
+      <div class="listings-grid" id="listings-grid"></div>
+    </main>
+
+    <footer>Made by Tom Howes &mdash; Web Development class</footer>
+
+    <script>
+      // The first few amenities to highlight on each card
+      const FEATURED_AMENITIES = [
+        "Wifi",
+        "Kitchen",
+        "Washer",
+        "Dryer",
+        "Heating",
+        "Air conditioning",
+        "TV",
+      ];
+
+      // Creative addition: figure out who the listing is "good for"
+      // based on how many guests it accommodates and keywords in the description
+      function getGoodFor(listing) {
+        const desc = (listing.description || "").toLowerCase();
+        const guests = listing.accommodates || 1;
+
+        if (
+          guests >= 4 ||
+          desc.includes("family") ||
+          desc.includes("kids") ||
+          desc.includes("children")
+        ) {
+          return { label: "Good for families", cssClass: "good-for-families" };
+        } else if (
+          guests <= 2 ||
+          desc.includes("couple") ||
+          desc.includes("romantic")
+        ) {
+          return { label: "Good for couples", cssClass: "good-for-couples" };
+        } else {
+          return {
+            label: "Good for solo travelers",
+            cssClass: "good-for-solo",
+          };
+        }
+      }
+
+      // Convert a price string like "$187.00" to a number
+      function parsePrice(priceStr) {
+        if (!priceStr) return 0;
+        return parseFloat(priceStr.replace(/[^0-9.]/g, "")) || 0;
+      }
+
+      // Remove HTML tags from the description text
+      function stripHtml(html) {
+        const temp = document.createElement("div");
+        temp.innerHTML = html || "";
+        return temp.textContent || "";
+      }
+
+      // Parse the amenities field, which is a JSON array stored as a string
+      function parseAmenities(amenitiesStr) {
+        try {
+          return JSON.parse(amenitiesStr);
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // Build and return a card element for one listing
+      function buildCard(listing) {
+        const price = parsePrice(listing.price);
+        const rating = listing.review_scores_rating;
+        const reviewCount = listing.number_of_reviews || 0;
+        const description = stripHtml(listing.description);
+        const allAmenities = parseAmenities(listing.amenities);
+        const goodFor = getGoodFor(listing);
+
+        // Pick amenities that match our featured list (show up to 4)
+        const featuredFound = allAmenities.filter(function (a) {
+          return FEATURED_AMENITIES.some(function (f) {
+            return a.toLowerCase().includes(f.toLowerCase());
+          });
+        });
+        const amenitiesShown = featuredFound.slice(0, 4);
+
+        // Build the card HTML
+        const card = document.createElement("div");
+        card.className = "listing-card";
+
+        card.innerHTML = `
+          <img
+            class="thumbnail"
+            src="${listing.picture_url || ""}"
+            alt="Photo of listing"
+            onerror="this.style.display='none'"
+          />
+
+          <div class="card-body">
+            <h2>${listing.name || "Listing"}</h2>
+
+            <div class="card-price">$${price} / night</div>
+
+            <div class="card-rating">
+              ${rating ? "★ " + rating.toFixed(2) + " (" + reviewCount + " reviews)" : "No reviews yet"}
+            </div>
+
+            <div class="host-row">
+              <img
+                class="host-avatar"
+                src="${listing.host_thumbnail_url || ""}"
+                alt="Host photo"
+                onerror="this.style.display='none'"
+              />
+              <span class="host-name">Hosted by ${listing.host_name || "unknown"}</span>
+            </div>
+
+            <p class="card-desc">${description}</p>
+
+            <div class="amenities">
+              ${amenitiesShown
+                .map(function (a) {
+                  return "<span>" + a + "</span>";
+                })
+                .join("")}
+            </div>
+
+            <span class="good-for-tag ${goodFor.cssClass}">${goodFor.label}</span>
+          </div>
+
+          <a class="card-link" href="${listing.listing_url || "#"}" target="_blank">
+            View on Airbnb →
+          </a>
+        `;
+
+        return card;
+      }
+
+      // Keep all listings in memory so we can re-sort/filter without re-fetching
+      let allListings = [];
+
+      // Re-render the grid based on current sort and filter values
+      function renderListings() {
+        const sortValue = document.getElementById("sort-select").value;
+        const roomFilter = document.getElementById("room-filter").value;
+
+        // Filter by room type
+        let filtered = allListings.filter(function (listing) {
+          return roomFilter === "all" || listing.room_type === roomFilter;
+        });
+
+        // Sort
+        if (sortValue === "price-asc") {
+          filtered.sort(function (a, b) {
+            return parsePrice(a.price) - parsePrice(b.price);
+          });
+        } else if (sortValue === "price-desc") {
+          filtered.sort(function (a, b) {
+            return parsePrice(b.price) - parsePrice(a.price);
+          });
+        } else if (sortValue === "rating") {
+          filtered.sort(function (a, b) {
+            return (
+              (b.review_scores_rating || 0) - (a.review_scores_rating || 0)
+            );
+          });
+        }
+
+        // Clear and re-populate the grid
+        const grid = document.getElementById("listings-grid");
+        grid.innerHTML = "";
+        filtered.forEach(function (listing) {
+          grid.appendChild(buildCard(listing));
+        });
+
+        document.getElementById("listing-count").textContent =
+          "Showing " +
+          filtered.length +
+          " listing" +
+          (filtered.length !== 1 ? "s" : "");
+      }
+
+      // Fetch the JSON file and load the first 50 listings
+      async function loadListings() {
+        try {
+          const response = await fetch("airbnb_sf_listings_500.json");
+
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+
+          const data = await response.json();
+
+          // Only use the first 50 listings
+          allListings = data.slice(0, 50);
+
+          document.getElementById("loading").style.display = "none";
+          renderListings();
+        } catch (error) {
+          console.error("Error loading listings:", error);
+          document.getElementById("loading").style.display = "none";
+          document.getElementById("error-msg").style.display = "block";
+        }
+      }
+
+      // Listen for changes to the sort and filter dropdowns
+      document
+        .getElementById("sort-select")
+        .addEventListener("change", renderListings);
+      document
+        .getElementById("room-filter")
+        .addEventListener("change", renderListings);
+
+      // Start loading when the page opens
+      loadListings();
+    </script>
+  </body>
+</html>
